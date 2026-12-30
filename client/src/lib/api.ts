@@ -8,10 +8,11 @@ const getRuntimeConfig = () => {
   return null;
 };
 
-const API_BASE_URL =
+const configuredApiUrl =
   getRuntimeConfig() ||
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:8080";
+const API_BASE_URL = configuredApiUrl.replace(/\/+$/, "");
 
 export const API_ENDPOINTS = {
   auth: {
