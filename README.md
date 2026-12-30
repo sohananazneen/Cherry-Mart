@@ -104,10 +104,12 @@ Cherry-Mart/
    ```
    Create a `.env.local` file in the `client` directory:
    ```env
-   NEXT_PUBLIC_API_URL=http://localhost:8080/api
+   NEXT_PUBLIC_API_URL=http://localhost:8080
    NEXT_PUBLIC_FIREBASE_API_KEY=your_key
    # ... other firebase config
    ```
+
+   In Vercel, set `NEXT_PUBLIC_API_URL` to the deployed backend's base URL (without `/api`) for the environments you deploy. The Vercel `/api/health` route forwards to the backend health endpoint.
 
 ### Running the Application
 
