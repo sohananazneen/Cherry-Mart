@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Search,
   Grid,
   List,
-  ChevronLeft,
-  ChevronRight,
   SlidersHorizontal,
 } from "lucide-react";
 import { Navbar } from "@/components/navbar";
@@ -22,242 +20,46 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { API_ENDPOINTS } from "@/lib/api";
 
-// Product data with real images
-const mockProducts = [
-  {
-    id: "1",
-    title: "Premium Wireless Headphones",
-    description:
-      "High-quality wireless headphones with noise cancellation and 30-hour battery life.",
-    price: 299.99,
-    originalPrice: 399.99,
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop",
-    rating: 4.8,
-    reviews: 1247,
-    category: "Electronics",
-    badge: "Best Seller",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "2",
-    title: "Organic Cotton T-Shirt",
-    description:
-      "Comfortable and sustainable organic cotton t-shirt available in multiple colors.",
-    price: 29.99,
-    image:
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop",
-    rating: 4.5,
-    reviews: 892,
-    category: "Fashion",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "3",
-    title: "Smart Home Speaker",
-    description:
-      "Voice-controlled smart speaker with premium sound quality and smart home integration.",
-    price: 129.99,
-    originalPrice: 159.99,
-    image:
-      "https://images.unsplash.com/photo-1589492477829-5e65395b66cc?w=400&h=400&fit=crop",
-    rating: 4.6,
-    reviews: 634,
-    category: "Electronics",
-    badge: "Hot Deal",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "4",
-    title: "Yoga Mat Premium",
-    description:
-      "Eco-friendly non-slip yoga mat with carrying strap and alignment lines.",
-    price: 49.99,
-    image:
-      "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=400&h=400&fit=crop",
-    rating: 4.7,
-    reviews: 445,
-    category: "Sports",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "5",
-    title: "Stainless Steel Water Bottle",
-    description:
-      "Insulated water bottle keeps drinks cold for 24 hours or hot for 12 hours.",
-    price: 34.99,
-    originalPrice: 44.99,
-    image:
-      "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&h=400&fit=crop",
-    rating: 4.9,
-    reviews: 2156,
-    category: "Home",
-    badge: "Best Seller",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "6",
-    title: "Leather Crossbody Bag",
-    description:
-      "Genuine leather crossbody bag with multiple compartments and adjustable strap.",
-    price: 89.99,
-    image:
-      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&h=400&fit=crop",
-    rating: 4.4,
-    reviews: 328,
-    category: "Fashion",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "7",
-    title: "Running Shoes",
-    description:
-      "Lightweight running shoes with cushioned sole and breathable mesh upper.",
-    price: 119.99,
-    originalPrice: 149.99,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop",
-    rating: 4.7,
-    reviews: 1567,
-    category: "Sports",
-    badge: "Popular",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "8",
-    title: "Ceramic Coffee Mug Set",
-    description: "Set of 4 handcrafted ceramic coffee mugs in assorted colors.",
-    price: 39.99,
-    image:
-      "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&h=400&fit=crop",
-    rating: 4.6,
-    reviews: 423,
-    category: "Home",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "9",
-    title: "4K Webcam",
-    description:
-      "Ultra HD 4K webcam with auto-focus and noise-canceling microphone.",
-    price: 149.99,
-    originalPrice: 199.99,
-    image:
-      "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&h=400&fit=crop",
-    rating: 4.5,
-    reviews: 789,
-    category: "Electronics",
-    badge: "Sale",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "10",
-    title: "Denim Jacket",
-    description: "Classic denim jacket with vintage wash and comfortable fit.",
-    price: 79.99,
-    image:
-      "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=400&h=400&fit=crop",
-    rating: 4.3,
-    reviews: 234,
-    category: "Fashion",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "11",
-    title: "Resistance Bands Set",
-    description:
-      "Set of 5 resistance bands with different strength levels and handles.",
-    price: 24.99,
-    originalPrice: 34.99,
-    image:
-      "https://images.unsplash.com/photo-1598289431512-b97b0917affc?w=400&h=400&fit=crop",
-    rating: 4.8,
-    reviews: 1123,
-    category: "Sports",
-    badge: "Best Value",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "12",
-    title: "Scented Candle Set",
-    description: "Set of 3 soy candles with natural essential oil fragrances.",
-    price: 44.99,
-    image:
-      "https://images.unsplash.com/photo-1602607688650-96c3c5c9b81f?w=400&h=400&fit=crop",
-    rating: 4.7,
-    reviews: 567,
-    category: "Home",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "13",
-    title: "Bluetooth Earbuds",
-    description: "True wireless earbuds with charging case and touch controls.",
-    price: 89.99,
-    originalPrice: 119.99,
-    image:
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400&h=400&fit=crop",
-    rating: 4.4,
-    reviews: 987,
-    category: "Electronics",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "14",
-    title: "Canvas Sneakers",
-    description: "Classic canvas sneakers in white with rubber sole.",
-    price: 59.99,
-    image:
-      "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=400&h=400&fit=crop",
-    rating: 4.5,
-    reviews: 1456,
-    category: "Fashion",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "15",
-    title: "Foam Roller",
-    description: "High-density foam roller for muscle recovery and massage.",
-    price: 29.99,
-    image:
-      "https://images.unsplash.com/photo-1600881333168-2ef49b341f30?w=400&h=400&fit=crop",
-    rating: 4.6,
-    reviews: 678,
-    category: "Sports",
-    isNew: false,
-    isOnSale: false,
-  },
-  {
-    id: "16",
-    title: "Throw Pillow Covers",
-    description:
-      "Set of 4 decorative throw pillow covers with modern patterns.",
-    price: 32.99,
-    originalPrice: 42.99,
-    image:
-      "https://images.unsplash.com/photo-1629949009765-40fc74c9ec21?w=400&h=400&fit=crop",
-    rating: 4.5,
-    reviews: 345,
-    category: "Home",
-    isNew: false,
-    isOnSale: true,
-  },
-];
+// Product interface
+interface Product {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  image: string;
+  rating: number;
+  reviews: number;
+  category: string;
+  isNew?: boolean;
+  isOnSale?: boolean;
+  badge?: string;
+}
+
+interface ApiProduct {
+  _id: string;
+  name: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  thumbnail: string;
+  rating: number;
+  numReviews: number;
+  category: string;
+  isNewArrival?: boolean;
+  isOnSale?: boolean;
+  badge?: string;
+}
+
+interface ProductsResponse {
+  success: boolean;
+  data: ApiProduct[];
+  pagination?: {
+    pages?: number;
+  };
+}
 
 const categories = [
   "All Categories",
@@ -280,22 +82,80 @@ const sortOptions = [
 ];
 
 export default function ExplorePage() {
-  const [products, setProducts] = useState(mockProducts);
-  const [filteredProducts, setFilteredProducts] = useState(mockProducts);
-  const [loading, setLoading] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [sortBy, setSortBy] = useState("featured");
   const [priceRange, setPriceRange] = useState({ min: 0, max: 1000 });
   const [selectedRating, setSelectedRating] = useState(0);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [currentPage, setCurrentPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
 
-  const productsPerPage = 12;
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const categoryParam =
+          selectedCategory !== "All Categories"
+            ? `&category=${encodeURIComponent(selectedCategory)}`
+            : "";
+        const apiSortBy =
+          sortBy === "price-low" || sortBy === "price-high"
+            ? "price"
+            : sortBy === "newest"
+              ? "createdAt"
+              : sortBy === "reviews"
+                ? "numReviews"
+                : "rating";
+        const sortParam =
+          sortBy !== "featured"
+            ? `&sortBy=${apiSortBy}&sortOrder=${sortBy === "price-high" ? "desc" : "asc"}`
+            : "";
 
-  const filterAndSortProducts = useCallback(() => {
+        const response = await fetch(
+          `${API_ENDPOINTS.products.base}?page=${currentPage}&limit=12${categoryParam}${sortParam}`
+        );
+        const data: ProductsResponse = await response.json();
+
+        if (data.success) {
+          const transformedProducts = data.data.map((product) => ({
+            id: product._id,
+            title: product.name,
+            description: product.description,
+            price: product.price,
+            originalPrice: product.originalPrice,
+            image: product.thumbnail,
+            rating: product.rating,
+            reviews: product.numReviews,
+            category: product.category,
+            isNew: product.isNewArrival,
+            isOnSale: product.isOnSale,
+            badge: product.badge,
+          }));
+          setProducts(transformedProducts);
+          setTotalPages(data.pagination?.pages || 1);
+        } else {
+          setError("Failed to load products");
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setError("Failed to load products");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [selectedCategory, sortBy, currentPage]);
+
+  const productsPerPage = 12;
+
+  const filteredProducts = useMemo(() => {
     let filtered = [...products];
 
     // Apply search filter
@@ -347,20 +207,8 @@ export default function ExplorePage() {
         break;
     }
 
-    setFilteredProducts(filtered);
-    setCurrentPage(1);
-  }, [
-    searchQuery,
-    selectedCategory,
-    sortBy,
-    priceRange,
-    selectedRating,
-    products,
-  ]);
-
-  useEffect(() => {
-    filterAndSortProducts();
-  }, [filterAndSortProducts]);
+    return filtered;
+  }, [searchQuery, selectedCategory, sortBy, priceRange, selectedRating, products]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -368,9 +216,7 @@ export default function ExplorePage() {
   };
 
   const getCurrentPageProducts = () => {
-    const startIndex = (currentPage - 1) * productsPerPage;
-    const endIndex = startIndex + productsPerPage;
-    return filteredProducts.slice(startIndex, endIndex);
+    return filteredProducts;
   };
 
   const clearFilters = () => {
@@ -379,6 +225,7 @@ export default function ExplorePage() {
     setSortBy("featured");
     setPriceRange({ min: 0, max: 1000 });
     setSelectedRating(0);
+    setCurrentPage(1);
   };
 
   const activeFiltersCount = [
@@ -457,7 +304,10 @@ export default function ExplorePage() {
                       <Input
                         placeholder="Search products..."
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onChange={(e) => {
+                          setSearchQuery(e.target.value);
+                          setCurrentPage(1);
+                        }}
                         className="pl-10"
                       />
                     </div>
@@ -470,7 +320,10 @@ export default function ExplorePage() {
                     </label>
                     <Select
                       value={selectedCategory}
-                      onValueChange={setSelectedCategory}
+                      onValueChange={(category) => {
+                        setSelectedCategory(category);
+                        setCurrentPage(1);
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select category" />
@@ -496,24 +349,26 @@ export default function ExplorePage() {
                           type="number"
                           placeholder="Min"
                           value={priceRange.min}
-                          onChange={(e) =>
+                          onChange={(e) => {
                             setPriceRange((prev) => ({
                               ...prev,
                               min: Number(e.target.value),
-                            }))
-                          }
+                            }));
+                            setCurrentPage(1);
+                          }}
                         />
                         <span className="text-muted-foreground">-</span>
                         <Input
                           type="number"
                           placeholder="Max"
                           value={priceRange.max}
-                          onChange={(e) =>
+                          onChange={(e) => {
                             setPriceRange((prev) => ({
                               ...prev,
                               max: Number(e.target.value),
-                            }))
-                          }
+                            }));
+                            setCurrentPage(1);
+                          }}
                         />
                       </div>
                     </div>
@@ -532,7 +387,10 @@ export default function ExplorePage() {
                             selectedRating === rating ? "default" : "outline"
                           }
                           size="sm"
-                          onClick={() => setSelectedRating(rating)}
+                          onClick={() => {
+                            setSelectedRating(rating);
+                            setCurrentPage(1);
+                          }}
                           className="flex-1"
                         >
                           {rating === 0 ? "All" : `${rating}+`}
@@ -580,7 +438,13 @@ export default function ExplorePage() {
                     <span className="text-sm text-muted-foreground hidden sm:inline">
                       Sort by:
                     </span>
-                    <Select value={sortBy} onValueChange={setSortBy}>
+                    <Select
+                      value={sortBy}
+                      onValueChange={(value) => {
+                        setSortBy(value);
+                        setCurrentPage(1);
+                      }}
+                    >
                       <SelectTrigger className="w-48">
                         <SelectValue />
                       </SelectTrigger>
@@ -597,7 +461,9 @@ export default function ExplorePage() {
               </div>
 
               {/* Products Grid/List */}
-              {loading ? (
+              {error ? (
+                <p className="text-center py-12 text-destructive">{error}</p>
+              ) : loading ? (
                 <div
                   className={`grid gap-6 ${
                     viewMode === "grid"

@@ -22,7 +22,11 @@ export const API_ENDPOINTS = {
     syncFirebase: `${API_BASE_URL}/api/auth/sync-firebase`,
   },
   contact: `${API_BASE_URL}/api/contact`,
-  products: `${API_BASE_URL}/api/products`,
+  products: {
+    base: `${API_BASE_URL}/api/products`,
+    admin: `${API_BASE_URL}/api/products/admin`,
+    stats: `${API_BASE_URL}/api/products/stats`,
+  },
   orders: {
     base: `${API_BASE_URL}/api/orders`,
     myOrders: `${API_BASE_URL}/api/orders/myorders`,

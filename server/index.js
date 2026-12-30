@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import userAuthRoutes from "./routes/user/auth.js";
 import adminAuthRoutes from "./routes/admin/auth.js";
@@ -89,12 +90,35 @@ app.get("/", (req, res) => {
 });
 
 // Health check route
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Server is running",
-    timestamp: new Date().toISOString(),
-  });
+app.get("/api/health", async (req, res) => {
+  const database = mongoose.connection.db;
+
+  if (mongoose.connection.readyState !== 1 || !database) {
+    return res.status(503).json({
+      success: false,
+      message: "Database unavailable",
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  try {
+    await database.admin().ping();
+
+    return res.status(200).json({
+      success: true,
+      message: "Server and database are healthy",
+      database: "connected",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Health check database ping failed:", error);
+
+    return res.status(503).json({
+      success: false,
+      message: "Database unavailable",
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // 404 handler

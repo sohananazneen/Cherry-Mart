@@ -1,69 +1,74 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { API_ENDPOINTS } from "@/lib/api";
 
-// Featured products data
-const featuredProducts = [
-  {
-    id: "1",
-    title: "Premium Wireless Headphones",
-    description: "High-quality wireless headphones with noise cancellation and 30-hour battery life.",
-    price: 299.99,
-    originalPrice: 399.99,
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop",
-    rating: 4.8,
-    reviews: 1247,
-    category: "Electronics",
-    badge: "Best Seller",
-    isNew: false,
-    isOnSale: true,
-  },
-  {
-    id: "2",
-    title: "Organic Cotton T-Shirt",
-    description: "Comfortable and sustainable organic cotton t-shirt available in multiple colors.",
-    price: 29.99,
-    image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop",
-    rating: 4.5,
-    reviews: 892,
-    category: "Fashion",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "4",
-    title: "Yoga Mat Premium",
-    description: "Eco-friendly non-slip yoga mat with carrying strap and alignment lines.",
-    price: 49.99,
-    image: "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=400&h=400&fit=crop",
-    rating: 4.7,
-    reviews: 445,
-    category: "Sports",
-    isNew: true,
-    isOnSale: false,
-  },
-  {
-    id: "5",
-    title: "Stainless Steel Water Bottle",
-    description: "Insulated water bottle keeps drinks cold for 24 hours or hot for 12 hours.",
-    price: 34.99,
-    originalPrice: 44.99,
-    image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&h=400&fit=crop",
-    rating: 4.9,
-    reviews: 2156,
-    category: "Home",
-    badge: "Best Seller",
-    isNew: false,
-    isOnSale: true,
-  },
-];
+interface Product {
+  _id: string;
+  name: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  thumbnail: string;
+  rating: number;
+  numReviews: number;
+  category: string;
+  isNewArrival?: boolean;
+  isOnSale?: boolean;
+  isFeatured?: boolean;
+  discountPercentage?: number;
+}
 
 export function FeaturedProductsSection() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch(
+          `${API_ENDPOINTS.products.base}?featured=true&limit=4`,
+        );
+        const data = await response.json();
+
+        if (data.success) {
+          setProducts(data.data || []);
+        } else {
+          setError("Failed to load products");
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setError("Failed to load products");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="py-16 lg:py-24 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="flex justify-center items-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || products.length === 0) {
+    return null; // Don't show section if no products
+  }
+
   return (
     <section className="py-16 lg:py-24 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -80,7 +85,8 @@ export function FeaturedProductsSection() {
               Featured Products
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Discover our handpicked selection of premium products loved by thousands of customers
+              Discover our handpicked selection of premium products loved by
+              thousands of customers
             </p>
           </div>
 
@@ -94,15 +100,33 @@ export function FeaturedProductsSection() {
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} {...product} />
+          {products.map((product) => (
+            <ProductCard
+              key={product._id}
+              id={product._id}
+              title={product.name}
+              description={product.description}
+              price={product.price}
+              originalPrice={product.originalPrice}
+              image={product.thumbnail || "/placeholder.jpg"}
+              rating={product.rating}
+              reviews={product.numReviews}
+              category={product.category}
+              badge={
+                product.isOnSale && product.discountPercentage
+                  ? `Save ${product.discountPercentage}%`
+                  : undefined
+              }
+              isNew={product.isNewArrival}
+              isOnSale={product.isOnSale}
+            />
           ))}
         </div>
 
         {/* Bottom CTA */}
         <div className="mt-12 text-center">
           <p className="text-muted-foreground mb-4">
-            Explore our full collection of {featuredProducts.length}+ products
+            Explore our full collection of {products.length}+ products
           </p>
           <Link href="/explore">
             <Button size="lg" className="group">
